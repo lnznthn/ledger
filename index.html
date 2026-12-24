@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QoVcul+ILAE1Pv8U8qg4qPz1kJZa1gkKcz/cNNLSfAw='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <style>html{background:#FAFAFC}@media (prefers-color-scheme:dark){html{background:#0B0D12}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -858,7 +859,7 @@ var EMBED = window.top !== window.self;
   if (!ok) { document.documentElement.innerHTML = ''; throw new Error('Framed by another site'); }
   if (EMBED) document.documentElement.classList.add('embed');
 })();
-const VERSION = '2.0.0';
+const VERSION = '2.0.1';
 const LS = { cfg: 'ledger.cfg', rows: 'ledger.rows', blocks: 'ledger.blocks', snap: 'ledger.snap', queue: 'ledger.queue', prefs: 'ledger.prefs', allocs: 'ledger.allocs', conf: 'ledger.conf' };
 const TITLES = { add: '', bal: '', act: '', rep: '' };   // tab labels (Config tab), set by applyConf
 const STALE_DAYS = 21;

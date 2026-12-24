@@ -12,8 +12,9 @@ function start() {
   const tls = { key: fs.readFileSync(key), cert: fs.readFileSync(crt) }; fs.rmSync(dir, { recursive: true });
   /* What a test can change. sheet: the FakeSheet that answers. down: nothing answers, as with no connection.
      fault: 'lost' does the work and drops the reply, 'page' answers with a web page, 'hold' waits for release().
+     strays: what was asked of any other site.
      change: (path, text) => text, to serve a changed file. */
-  const ctl = { sheet: null, down: false, fault: null, waiting: [], change: null, release() { ctl.fault = null; ctl.waiting.splice(0).forEach(f => f()); } };
+  const ctl = { sheet: null, down: false, fault: null, waiting: [], strays: [], change: null, release() { ctl.fault = null; ctl.waiting.splice(0).forEach(f => f()); } };
   const replies = {}; let n = 0;
   const server = https.createServer(tls, (req, res) => {
     const host = (req.headers.host || '').split(':')[0], url = new URL(req.url, 'https://' + host);
@@ -35,6 +36,7 @@ function start() {
       return;
     }
     if (host === 'script.googleusercontent.com') { send(200, 'application/json', replies[url.searchParams.get('id')]); return; }
+    if (host !== 'app.test') ctl.strays.push(host + url.pathname);
     if (url.pathname === '/frame.html') { send(200, 'text/html', '<!doctype html><iframe src="https://app.test/index.html" width="390" height="700"></iframe>'); return; }
     const file = path.normalize(url.pathname === '/' ? '/index.html' : url.pathname), full = path.join(ROOT, file);
     if (host !== 'app.test' || !fs.existsSync(full) || !fs.statSync(full).isFile()) { send(404, 'text/plain', 'Not found'); return; }
