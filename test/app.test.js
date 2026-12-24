@@ -99,6 +99,9 @@ const WANT = {
     s.pairs.Income['Source C'] = ['Receivable A']; s.pairs.Spend['Receivable A'] = ['Allowance A'];
     s.log.rows.push(['03/12/26', 'Person A', 'Income', 'Source C', 'Receivable A', 60], ['03/12/26', 'Person A', 'Spend', 'Receivable A', 'Allowance A', 60], ['03/13/26', 'Person A', 'Income', 'Source C', 'Receivable A', 15]); await pull(p);
     same(await p.evaluate(() => { const f = reportData().get('2026-03'), L = liqLedger('2026-01-01').get('2026-03'), R = n => Math.round(n * 100) / 100; return [f.srcs, R(f.out), R(L.in), R(L.out)]; }), [{ 'Source C': 15 }, 195.09, 150, 220.09], 'a provided accrual is neither income nor spending; one without a provision is income; neither is cash');
+    const month = () => p.evaluate(() => [derived().monthTotal, reportData().get('2026-03').out].map(n => Math.round(n * 100) / 100));
+    same(await month(), [195.09, 195.09], 'the month’s spending on the balances screen is the figure in Reports, with the provision in neither');
+    s.pairs.Move['Allowance A'] = ['Receivable A']; await pull(p); same(await month(), [195.09, 195.09], 'and it stays so when the pairs tab makes the allowance an account');
     await cx.close();
   });
 

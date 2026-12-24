@@ -6,7 +6,7 @@
 // and tells every open window ({type:'update'}); the page shows a quiet "Update ready" toast with a Reload button and never reloads by itself.
 // An app that was suspended can miss that message, so the page also asks on every return to the foreground ({type:'check'}): the worker
 // fetches the page again, compares, and answers with the time of the last change; the page shows the toast only if that is later than its own start.
-const CACHE = 'ledger-v2.0.1';
+const CACHE = 'ledger-v2.0.2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
   './fonts/inter-latin-400-normal.woff2', './fonts/inter-latin-500-normal.woff2', './fonts/inter-latin-600-normal.woff2', './fonts/inter-latin-700-normal.woff2',
   './fonts/space-grotesk-latin-700-normal.woff2'];
