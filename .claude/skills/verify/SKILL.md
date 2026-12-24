@@ -1,0 +1,23 @@
+---
+name: verify
+description: Prove that a change to Ledger is safe to release. Use after any edit to index.html, sw.js, the manifest or apps-script, before a commit, and whenever asked whether Ledger still works.
+---
+
+# Verify a change to Ledger
+
+1. Run everything: `node test/run.js`. It needs Node, Playwright, Chrome (or `CHROME_PATH`) and openssl, takes about half a minute, and never contacts the real sheet.
+2. It must end with `ALL TESTS PASS`. A failure is a fault in the app until shown otherwise: find the cause before touching a test. Change an expected figure only when the owner asked for that behaviour to change, and work the new figure out by hand from the rows in `test/fake-sheet.js`.
+3. If the change adds or alters behaviour, add a check to the matching area of `test/app.test.js` (or `test/scripts.test.js` for `apps-script`). Then break the new behaviour on purpose, see that check fail, and restore it. A check never seen to fail proves nothing.
+4. If the change can be seen, take a screenshot of the screens it touches on a phone (390 px) and a desktop (1400 px), in light and dark, and look at them. The tests check behaviour, not looks.
+5. Follow the release checklist in `ARCHITECTURE.md`.
+6. Report what ran, how many checks passed, anything that failed, and what was not covered.
+
+One area alone, by part of its name: `node test/app.test.js bulk`. One part alone: `node test/run.js files`.
+
+## What these tests cannot see
+
+- The real `Code.gs`, which is not in this repository. The fake sheet follows the protocol in `ARCHITECTURE.md`; after a change to the real script, sync a real device once and compare.
+- Safari and a real iPhone: the home-screen app, the on-screen keyboard, pull to sync.
+- How anything looks.
+
+Test data is made up and uses names such as "Account A". Never put a real name, amount, address or key in a test.

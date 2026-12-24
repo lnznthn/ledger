@@ -13,6 +13,7 @@ This repository is public and served by GitHub Pages. Keep balances, account num
 | `manifest.webmanifest`, `icons/` | Home-screen install metadata. |
 | `fonts/` | The five font files of the look (Inter 400, 500, 600 and 700, Space Grotesk 700), served with the app so text looks the same offline; all five are in the service worker's offline list. `fonts/README.md` names their source and `fonts/OFL.txt` holds their licence. |
 | `apps-script/edits.gs`, `apps-script/allocations.gs` | Two files of the sheet's script: editing a logged row, and the allocation slots. |
+| `test/` | The tests; `node test/run.js` runs them all. Not part of the app. |
 
 The back end is a Google Apps Script web app (`Code.gs`) bound to the spreadsheet. Apart from the two files above, its source is **not** in this repo; it lives in the sheet's Apps Script project (Extensions → Apps Script), and changing it needs the owner's Google sign-in. Any change to the script is redeployed through Deploy → Manage deployments → edit → New version, which keeps the `/exec` URL; a new deployment would change it.
 
@@ -24,7 +25,20 @@ The back end is a Google Apps Script web app (`Code.gs`) bound to the spreadshee
 4. Check the script parses, for example `node -e "const h=require('fs').readFileSync('index.html','utf8');new Function(h.slice(h.indexOf('<script>')+8,h.lastIndexOf('</script>')))"`.
 5. Check the Look 2 block (see Shared look): this prints `5b641e58832c98cd`, the same value Docket's test run checks. (Team HQ still carries the earlier look and its own hash.)
    `node -e "const h=require('fs').readFileSync('index.html','utf8'),m='/* end look 2 */',a=h.indexOf('/* Look 2'),b=h.indexOf(m)+m.length;console.log(require('crypto').createHash('sha256').update(h.slice(a,b)).digest('hex').slice(0,16))"`
-6. Commit and push to `main`. The next launch or resume with signal runs the new version.
+6. Run `node test/run.js`; it must end with `ALL TESTS PASS` (it repeats the checks of steps 2 to 5).
+7. Commit and push to `main`. The next launch or resume with signal runs the new version.
+
+### Tests
+
+`node test/run.js` runs everything in about half a minute. It needs Node, Playwright, Chrome (or `CHROME_PATH`) and openssl, installs nothing, and never contacts the real sheet: `test/server.js` plays every host the browser asks for.
+
+| File | Checks |
+| --- | --- |
+| `test/files.test.js` | The files as published: `sw.js` whole, versions in step, the offline list complete, the Look 2 block, nothing loaded from another site |
+| `test/scripts.test.js` | `edits.gs` and `allocations.gs`, run unchanged against `test/fake-sheet.js` |
+| `test/app.test.js` | The app in Chrome: connecting, balance and report math against figures worked out by hand, adding, waiting and refused entries, editing, bulk import, sync, allocations, two copies, offline launch and updates |
+
+The fake sheet follows the Sync protocol section below, because `Code.gs` is not in this repo: a fault in the real script is outside what the tests can see. So are Safari and a real iPhone. `.claude/skills/verify/SKILL.md` says how to use the tests on a change.
 
 ## Layouts
 
